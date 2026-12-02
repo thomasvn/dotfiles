@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Remove pr-ide worktrees whose PRs are merged or closed, along with their pr/<n> branch.
+# Skips a worktree with uncommitted edits or local commits that aren't on the PR.
+#
+#   pr-ide-clean
+set -euo pipefail
+
+CODE_ROOT="${PR_IDE_CODE_ROOT:-$HOME/code}"
+
+while IFS= read -r gitdir; do
+  clone=${gitdir%/.git}
+  git -C "$clone" worktree prune # forget a worktree whose folder was deleted by hand
+
+  # `worktree list --porcelain` prints "worktree <path>" then "branch refs/heads/pr/<n>";
+  # awk turns that into "<path><TAB>pr/<n>" for pr-ide's branches only.
+  while IFS=$'\t' read -r wt branch; do
+    n=${branch#pr/}
+    # pr-ide links each branch to its PR as "owner#repo#n".
+    pr=$(git -C "$clone" config "branch.$branch.github-pr-owner-number") || continue
+    IFS='#' read -r owner repo _ <<<"$pr"
+    state=$(gh pr view "$n" -R "$owner/$repo" --json state --jq .state) \
+      || { echo "pr-ide-clean: skipping $wt: gh pr view $owner/$repo#$n failed (see above)" >&2; continue; }
+    [[ $state == MERGED || $state == CLOSED ]] || continue
+
+    # refs/pr-ide/<n>/head is the PR head pr-ide last checked out.
+    if ! git -C "$clone" merge-base --is-ancestor "$branch" "refs/pr-ide/$n/head" 2>/dev/null; then
+      echo "pr-ide-clean: skipping $wt: $branch has commits that aren't on the PR" >&2; continue
+    fi
+    # Refuses on uncommitted or untracked files, so review edits are never lost.
+    git -C "$clone" worktree remove "$wt" \
+      || { echo "pr-ide-clean: skipping $wt: has uncommitted files (see above)" >&2; continue; }
+    git -C "$clone" branch --quiet -D "$branch" # also drops its github-pr-owner-number config
+    git -C "$clone" update-ref -d "refs/pr-ide/$n/head"
+    echo "removed: $wt ($owner/$repo#$n $state)"
+  done < <(git -C "$clone" worktree list --porcelain \
+    | awk '/^worktree /{wt=substr($0, 10)} /^branch refs\/heads\/pr\//{print wt "\t" substr($0, 19)}')
+done < <(find "$CODE_ROOT" -maxdepth 3 -name .git -type d 2>/dev/null)
