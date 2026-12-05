@@ -42,7 +42,7 @@ Concise summary up front (root cause, evidence, next steps). Put full details �
   ...
   </details>
   ```
-- Testing shows only the 2–3 tests that matter most for trusting the change; put any others in a hidden `<!-- -->` comment. Start each `<summary>` with `Test:`.
+- Testing shows only 2–3 tests: the strongest, most **IRREFUTABLE** evidence that the change works (see below). Concise never means weaker evidence. Put any others in a hidden `<!-- -->` comment. Start each `<summary>` with `Test:`.
 - The rules below apply to the hidden comments and Testing.
 - Never restate what the diff shows (no before/after of the code). Write only what a reviewer cannot read off it: why, non-obvious constraints, what was verified.
 - When a change alters user-visible output (a message, report, log, UI), show a simple, clean BEFORE / AFTER of that output.
