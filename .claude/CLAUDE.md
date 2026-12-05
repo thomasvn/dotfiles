@@ -31,30 +31,23 @@ Concise summary up front (root cause, evidence, next steps). Put full details â€
 ## PR notes
 
 - Title: plain language, under 8 words, naming the change; no "fix:", "ci:", "break:", "chore:", "feat:" style prefixes
-- Open PRs as drafts. Follow the repo's PR template; if none, use `## Why` and `## Testing`.
-- Agents don't write the PR body; I do, so I understand the change. Every section except Testing is `TODO` for me, followed by a hidden `<!-- -->` comment holding what the agent would have written. Later body edits touch only those comments and Testing, and start from the live body (`gh pr view --json body`), never a local copy, so my edits survive. Example:
-  ```md
-  ## Why
-  TODO
-  <!-- Skills lived only in ~/.claude/skills; Kiro had a stale copy missing 4. -->
-  ```
-- The rules below apply to the hidden comments and Testing.
-- Comment draft skimmable in seconds, leading with why the change had to be made:
-  1. One sentence stating the problem.
-  2. One sentence giving an example of the problem.
-  3. A short description of the solution.
+- Open PRs as drafts. Follow the repo's PR template; if none, open with one or two sentences on what the PR changes and why, then the tests.
+- Agents don't write the PR body; I do, so I understand the change. Everything except the tests is `TODO` for me, followed by a hidden `<!-- -->` comment holding what the agent would have written. Later body edits touch only those comments and the tests, and start from the live body (`gh pr view --json body`), never a local copy, so my edits survive.
 - Never restate what the diff shows (no before/after of the code). Write only what a reviewer cannot read off it: why, non-obvious constraints, what was verified.
 - When a change alters user-visible output (a message, report, log, UI), show a simple, clean BEFORE / AFTER of that output.
-- Anything beyond those three points (stats, edge-case reasoning, why a risk is fine) goes in a collapsed `<details>` block, never visible prose. Skip feature walkthroughs, overlap tables, and raw command output unless a reviewer needs them.
-- **Test evidence MUST be IRREFUTABLE**: a skeptical reviewer cannot doubt the change works. Real commands and output, never claims; run the real paths it touches end to end; show the BEFORE failing and the AFTER passing on the same check.
-- Show only the fewest tests that prove the change works; skip what CI catches or what is obvious (syntax checks, file exists).
-- Keep tests concise so people read them. No summary table or prose recapping tests. Each test is its own `<details>`:
-  - `<summary>`: under 10 words naming what is tested
+- Anything beyond those sentences (stats, edge-case reasoning, why a risk is fine) goes in a collapsed `<details>` block, never visible prose. Skip feature walkthroughs, overlap tables, and raw command output unless a reviewer needs them.
+- Show only 2â€“3 tests: the strongest, most **IRREFUTABLE** evidence that the change works. Concise never means weaker evidence. Put any others in a hidden `<!-- -->` comment; skip what CI catches or what is obvious (syntax checks, file exists).
+  - **IRREFUTABLE**: a skeptical reviewer cannot doubt the change works. Real commands and output, never claims; run the real paths it touches end to end; show the BEFORE failing and the AFTER passing on the same check.
+  - Each test is its own `<details>`. `<summary>`: `Test:` plus under 10 words naming what is tested. No summary table or prose recapping tests.
   - Inside: only the commands and output that prove it. Add up to two sentences (what is tested, how) only if the output can't speak for itself
+- Example body:
   ````md
+  TODO
+  <!-- Pin Dependabot to patch updates so minor bumps stop breaking the build. -->
+
   <!-- Default: no prose, the output proves it -->
   <details>
-  <summary>Config passes Dependabot schema</summary>
+  <summary>Test: Config passes Dependabot schema</summary>
 
   ```
   $ uvx check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml
@@ -66,7 +59,7 @@ Concise summary up front (root cause, evidence, next steps). Put full details â€
 
   <!-- One sentence, only because the setup isn't visible in the output -->
   <details>
-  <summary>updateCaTrust init container starts with custom CA</summary>
+  <summary>Test: updateCaTrust init container starts with custom CA</summary>
 
   Fresh `helm install` with only the image overridden.
 
