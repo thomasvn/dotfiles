@@ -7,7 +7,7 @@
 #   pr-ide kubecost/kubecost-cost-model#5248 "Visual Studio Code"
 #
 # Creates (or refreshes) a worktree next to your local clone, named
-# <repo>-pr-<n>, on a local branch pr/<n>. Your clone's own checkout is never touched.
+# <repo>-pr-<n>-<first 3 title words>, on a local branch pr/<n>. Your clone's own checkout is never touched.
 set -euo pipefail
 
 CODE_ROOT="${PR_IDE_CODE_ROOT:-$HOME/code}"
@@ -39,7 +39,7 @@ clone=${clone:-$fork}
 remote=$(git -C "$clone" remote -v | awk -v r="[:/]$owner/$repo(\\.git)?\$" '$2 ~ r {print $1; exit}')
 [[ -n $remote ]] || { echo "pr-ide: $clone has no remote for $owner/$repo; add one, e.g. git -C $clone remote add upstream git@github.com:$owner/$repo.git" >&2; exit 1; }
 
-read -r head_ref head_owner < <(gh pr view "$n" -R "$owner/$repo" --json headRefName,headRepositoryOwner --jq '"\(.headRefName) \(.headRepositoryOwner.login)"') \
+read -r head_ref head_owner title < <(gh pr view "$n" -R "$owner/$repo" --json headRefName,headRepositoryOwner,title --jq '"\(.headRefName) \(.headRepositoryOwner.login) \(.title)"') \
   || { echo "pr-ide: gh pr view $owner/$repo#$n failed (see above)" >&2; exit 1; }
 branch="pr/$n"
 echo "clone:  $clone (remote $remote)"
@@ -50,8 +50,13 @@ head=$(git -C "$clone" rev-parse FETCH_HEAD)
 # Head of our last checkout: a pr/<n> still on it has no local commits, even after a force-push.
 old=$(git -C "$clone" rev-parse -q --verify "refs/pr-ide/$n/head" || echo "$head")
 
+# Reuse pr/<n>'s existing worktree, so a renamed PR keeps its folder.
+wt=$(git -C "$clone" worktree list --porcelain | awk -v b="branch refs/heads/$branch" '/^worktree /{wt=substr($0, 10)} $0 == b {print wt}')
+# "Fix pr-ide rerun with duplicate config" -> fix-pr-ide
+slug=$(tr '[:upper:]' '[:lower:]' <<<"$title" | tr -cs 'a-z0-9' '\n' | awk 'NF && n++ < 3' | paste -sd- -)
+wt=${wt:-"$(dirname "$clone")/$repo-pr-$n-$slug"}
+
 # Never throw away review edits or local commits on the PR branch.
-wt="$(dirname "$clone")/$repo-pr-$n"
 if [[ -d $wt && -n $(git -C "$wt" status --porcelain --untracked-files=no) ]]; then
   echo "pr-ide: $wt has uncommitted edits; commit, stash or discard them first" >&2; exit 1
 fi
