@@ -49,7 +49,36 @@ Concise summary up front (root cause, evidence, next steps). Put full details â€
 - Anything beyond those sentences (stats, edge-case reasoning, why a risk is fine) goes in a collapsed `<details>` block, never visible prose. Skip feature walkthroughs, overlap tables, and raw command output unless a reviewer needs them.
 - **Test evidence MUST be IRREFUTABLE**: a skeptical reviewer cannot doubt the change works. Real commands and output, never claims; run the real paths it touches end to end; show the BEFORE failing and the AFTER passing on the same check.
 - Show only the fewest tests that prove the change works; skip what CI catches or what is obvious (syntax checks, file exists).
-- Make each test plain and skimmable, with an obvious BEFORE / AFTER. No summary table or prose recapping tests. Each test is its own `<details>` whose `<summary>` is the result in under 8 words, e.g. `<summary>updateCaTrust: Init:Error â†’ Running</summary>`, with setup, commands and output inside.
+- Keep tests concise so people read them. No summary table or prose recapping tests. Each test is its own `<details>`:
+  - `<summary>`: under 10 words naming what is tested
+  - Inside: only the commands and output that prove it. Add up to two sentences (what is tested, how) only if the output can't speak for itself
+  ````md
+  <!-- Default: no prose, the output proves it -->
+  <details>
+  <summary>Config passes Dependabot schema</summary>
+
+  ```
+  $ uvx check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml
+  ok -- validation done
+  $ uvx check-jsonschema --builtin-schema vendor.dependabot bad.yml   # "patch" -> "bogus"
+  bad.yml::$.updates[0].groups.actions['update-types'][1]: 'bogus' is not one of ['major', 'minor', 'patch']
+  ```
+  </details>
+
+  <!-- One sentence, only because the setup isn't visible in the output -->
+  <details>
+  <summary>updateCaTrust init container starts with custom CA</summary>
+
+  Fresh `helm install` with only the image overridden.
+
+  ```
+  $ kubectl get pod -l app=aggregator   # before
+  aggregator-0   0/1   Init:Error   0   30s
+  $ kubectl get pod -l app=aggregator   # after
+  aggregator-0   1/1   Running      0   30s
+  ```
+  </details>
+  ````
 
 ## PR reviews
 
