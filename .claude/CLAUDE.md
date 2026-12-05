@@ -31,21 +31,19 @@ Concise summary up front (root cause, evidence, next steps). Put full details �
 ## PR notes
 
 - Title: plain language, under 8 words, naming the change; no "fix:", "ci:", "break:", "chore:", "feat:" style prefixes
-- Open PRs as drafts. Follow the repo's PR template; if none, use `## Why` and `## Testing`.
+- Open PRs as drafts. Follow the repo's PR template; if none, skip the `## Why` heading: open with one or two sentences on what the PR changes and why, then a bold `**Testing**` line.
 - Agents don't write the PR body; I do, so I understand the change. Every section except Testing is `TODO` for me, followed by a hidden `<!-- -->` comment holding what the agent would have written. Later body edits touch only those comments and Testing, and start from the live body (`gh pr view --json body`), never a local copy, so my edits survive. Example:
   ```md
-  ## Why
   TODO
-  <!-- Skills lived only in ~/.claude/skills; Kiro had a stale copy missing 4. -->
+  <!-- Link skills from the repo so Kiro stops using a stale copy missing 4 of them. -->
+
+  **Testing**
   ```
+- Testing shows only the 2–3 tests that matter most for trusting the change; put any others in a hidden `<!-- -->` comment.
 - The rules below apply to the hidden comments and Testing.
-- Comment draft skimmable in seconds, leading with why the change had to be made:
-  1. One sentence stating the problem.
-  2. One sentence giving an example of the problem.
-  3. A short description of the solution.
 - Never restate what the diff shows (no before/after of the code). Write only what a reviewer cannot read off it: why, non-obvious constraints, what was verified.
 - When a change alters user-visible output (a message, report, log, UI), show a simple, clean BEFORE / AFTER of that output.
-- Anything beyond those three points (stats, edge-case reasoning, why a risk is fine) goes in a collapsed `<details>` block, never visible prose. Skip feature walkthroughs, overlap tables, and raw command output unless a reviewer needs them.
+- Anything beyond those sentences (stats, edge-case reasoning, why a risk is fine) goes in a collapsed `<details>` block, never visible prose. Skip feature walkthroughs, overlap tables, and raw command output unless a reviewer needs them.
 - **Test evidence MUST be IRREFUTABLE**: a skeptical reviewer cannot doubt the change works. Real commands and output, never claims; run the real paths it touches end to end; show the BEFORE failing and the AFTER passing on the same check.
 - Show only the fewest tests that prove the change works; skip what CI catches or what is obvious (syntax checks, file exists).
 - Make each test plain and skimmable, with an obvious BEFORE / AFTER. No summary table or prose recapping tests. Each test is its own `<details>` whose `<summary>` is the result in under 8 words, e.g. `<summary>updateCaTrust: Init:Error → Running</summary>`, with setup, commands and output inside.
