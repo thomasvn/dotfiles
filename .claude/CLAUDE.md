@@ -31,15 +31,18 @@ Concise summary up front (root cause, evidence, next steps). Put full details �
 ## PR notes
 
 - Title: plain language, under 8 words, naming the change; no "fix:", "ci:", "break:", "chore:", "feat:" style prefixes
-- Open PRs as drafts. Follow the repo's PR template; if none, skip the `## Why` heading: open with one or two sentences on what the PR changes and why, then a bold `**Testing**` line.
+- Open PRs as drafts. Follow the repo's PR template; if none, skip the `## Why` heading: open with one or two sentences on what the PR changes and why, then the tests with no heading.
 - Agents don't write the PR body; I do, so I understand the change. Every section except Testing is `TODO` for me, followed by a hidden `<!-- -->` comment holding what the agent would have written. Later body edits touch only those comments and Testing, and start from the live body (`gh pr view --json body`), never a local copy, so my edits survive. Example:
   ```md
   TODO
   <!-- Link skills from the repo so Kiro stops using a stale copy missing 4 of them. -->
 
-  **Testing**
+  <details>
+  <summary>Test: Kiro lists all repo skills</summary>
+  ...
+  </details>
   ```
-- Testing shows only the 2–3 tests that matter most for trusting the change; put any others in a hidden `<!-- -->` comment.
+- Testing shows only the 2–3 tests that matter most for trusting the change; put any others in a hidden `<!-- -->` comment. Start each `<summary>` with `Test:`.
 - The rules below apply to the hidden comments and Testing.
 - Never restate what the diff shows (no before/after of the code). Write only what a reviewer cannot read off it: why, non-obvious constraints, what was verified.
 - When a change alters user-visible output (a message, report, log, UI), show a simple, clean BEFORE / AFTER of that output.
