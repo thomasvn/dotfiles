@@ -32,8 +32,8 @@ link .ghostty/config ~/Library/Application\ Support/com.mitchellh.ghostty/config
 
 # launchd needs absolute paths, so fill in $HOME rather than symlinking the plist
 sed "s|__HOME__|$HOME|g" .backup/com.thomasvn.backup.plist > ~/Library/LaunchAgents/com.thomasvn.backup.plist
-launchctl bootout gui/$(id -u)/com.thomasvn.backup 2>/dev/null
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.thomasvn.backup.plist
+launchctl bootout "gui/$(id -u)/com.thomasvn.backup" 2>/dev/null
+launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.thomasvn.backup.plist
 
 # KiroCrew rewrites its config files, so pin shared settings via its CLI instead of symlinking
 if command -v kirocrew >/dev/null; then

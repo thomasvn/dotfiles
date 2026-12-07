@@ -4,6 +4,7 @@
 set -e
 BACKUPS=~/Documents/Backups
 TODAY=$(date +%F)
+mkdir -p "$BACKUPS/Obsidian"
 
 if [ -z "$(find "$BACKUPS/Obsidian" -name '*.zip' -mtime -7)" ]; then
   cd ~/Library/Mobile\ Documents/iCloud~md~obsidian/Documents
