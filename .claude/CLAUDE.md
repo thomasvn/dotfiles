@@ -15,6 +15,7 @@
 - Always squash-merge branches into main (one commit per branch/PR); never a regular or rebase merge
 - Never attribute commits or PRs to an AI agent (no Co-Authored-By, no "Generated with" lines or footers)
 - Never comment, reply, review, or post on GitHub on my behalf; draft the text in chat for me to post
+- Never open a backport or cherry-pick PR manually unless I ask; most repos backport automatically. Open only the PR into the default branch (e.g. develop)
 
 # Writing
 
